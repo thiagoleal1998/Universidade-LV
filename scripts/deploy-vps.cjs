@@ -31,6 +31,13 @@ const pmName = env.VPS_PM2_NAME || 'universidade-lv'
 
 const CMD = [
   `cd ${appDir}`,
+  // package-lock.json é regenerado a cada `npm install` daqui pra baixo — se o
+  // npm da VPS tiver versão diferente do local, ele reescreve o arquivo num
+  // formato ligeiramente diferente (ex.: sem o campo "libc"), e esse resíduo
+  // local bloqueia o próximo `git pull` com conflito de merge. Descartar antes
+  // de puxar é seguro: o arquivo correto vem do commit, e o `npm install`
+  // seguinte já regera o que precisar.
+  'git checkout -- package-lock.json',
   'git pull origin main',
   'npm install',
   'npm run build',
