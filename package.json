@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "lint": "eslint",
     "deploy": "node scripts/deploy-vps.cjs",
     "e2e": "node scripts/e2e.mjs",
@@ -28,15 +28,16 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "heic-convert": "^2.1.0",
-    "isomorphic-dompurify": "^3.19.0",
+    "isomorphic-dompurify": "3.19.0",
     "lucide-react": "^1.18.0",
-    "next": "16.2.9",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-easy-crop": "^6.0.2",
     "recharts": "^3.9.0",
     "shadcn": "^4.11.0",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.7",
     "ssh2": "^1.17.0",
     "tailwind-merge": "^3.6.0",
@@ -50,9 +51,13 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.1",
     "playwright": "^1.61.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "prosemirror-view": "1.44.4",
+    "dompurify": "3.5.1"
   }
 }
