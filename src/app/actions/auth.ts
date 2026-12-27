@@ -1,13 +1,15 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
-import { rdWelcomeOnRegister, rdAdminNewMemberPending, rdPasswordReset } from '@/lib/rdstation'
+import { rdWelcomeOnRegister, rdAdminNewMemberPending, rdPasswordReset, rdLoginMfaCode } from '@/lib/rdstation'
 import { notifyAllAdmins } from '@/app/actions/notifications'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { UF_NAMES } from '@/lib/estado-flag'
 import { isValidCnpjFormat } from '@/lib/cnpj'
+import { MFA_OK_COOKIE, MFA_OK_MAX_AGE_SECONDS, TRUSTED_DEVICE_COOKIE, createMfaCode, isMfaBypassed, isTrustedDevice } from '@/lib/mfa'
 
 const CAPTCHA_ERROR = 'Não foi possível verificar que você não é um robô. Recarregue a página e tente novamente.'
 
@@ -35,7 +37,7 @@ export async function login(_state: unknown, formData: FormData) {
   const adminClient = createAdminClient()
   const { data: profile } = await adminClient
     .from('profiles')
-    .select('role, active')
+    .select('role, active, full_name')
     .eq('id', user.id)
     .single()
 
@@ -44,7 +46,47 @@ export async function login(_state: unknown, formData: FormData) {
     return { info: 'Sua conta foi criada com sucesso e está aguardando aprovação. Assim que o acesso for liberado, você poderá entrar no seu ambiente de estudos e oportunidades.' }
   }
 
-  return { redirectTo: profile.role === 'admin' || profile.role === 'collaborator' ? '/admin' : '/dashboard' }
+  const redirectTo = profile.role === 'admin' || profile.role === 'collaborator' ? '/admin' : '/dashboard'
+
+  if (isMfaBypassed()) {
+    const jar = await cookies()
+    jar.set(MFA_OK_COOKIE, '1', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: MFA_OK_MAX_AGE_SECONDS,
+    })
+    return { redirectTo }
+  }
+
+  // Segundo fator obrigatório (auditoria de segurança, item 10): pula só se
+  // este MESMO navegador já foi marcado como confiável nos últimos 14 dias
+  // (checkbox "lembrar este aparelho" em /verify-2fa). Sem isso, todo login
+  // novo (mesmo com senha certa) para em /verify-2fa até confirmar o código
+  // enviado por e-mail.
+  const jar = await cookies()
+  const deviceToken = jar.get(TRUSTED_DEVICE_COOKIE)?.value
+  const trusted = await isTrustedDevice(user.id, deviceToken)
+
+  if (trusted) {
+    jar.set(MFA_OK_COOKIE, '1', {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: MFA_OK_MAX_AGE_SECONDS,
+    })
+    return { redirectTo }
+  }
+
+  const codeResult = await createMfaCode(user.id)
+  if ('code' in codeResult) rdLoginMfaCode(user.email ?? '', profile.full_name ?? '', codeResult.code)
+  // Mesmo se createMfaCode falhar por cooldown (reenvio rápido demais —
+  // improvável logo no primeiro login, mas possível em login/logout repetido
+  // em sequência), /verify-2fa reaproveita o código já pendente — não há
+  // "erro" que trave o usuário aqui.
+  redirect('/verify-2fa')
 }
 
 export async function logout() {

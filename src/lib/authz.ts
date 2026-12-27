@@ -8,6 +8,7 @@ import { CAPABILITIES, type Capability } from '@/lib/capabilities'
 import { PREVIEW_COOKIE } from '@/lib/preview'
 import { ACCESS_REVIEWER_AREA_NAME } from '@/lib/access-lock'
 import { isUuid } from '@/lib/slug'
+import { isMfaBypassed } from '@/lib/mfa'
 
 // Contexto de autorização do painel /admin. Admin tem todas as capacidades;
 // colaborador tem as da sua área (collaborator_areas.capabilities). Member ou
@@ -25,6 +26,17 @@ export async function getAdminContext(): Promise<AdminContext | null> {
   // cookie de sessão íntegro e no prazo — ver src/lib/session-user.ts.
   const user = await getSessionUser()
   if (!user) return null
+
+  // Segundo fator obrigatório (auditoria de segurança, item 10): sem o
+  // cookie httpOnly que só é setado depois de verifyMfaCode()/dispositivo
+  // confiável (src/lib/mfa.ts), trata como sem contexto admin — fecha o
+  // caminho de alguém com senha válida mas 2FA pendente chamar uma Server
+  // Action admin/colaborador direto, contornando a tela /verify-2fa (que só
+  // bloqueia navegação GET, não POST de action — ver proxy.ts).
+  if (!isMfaBypassed()) {
+    const jar = await cookies()
+    if (!jar.get('mfa_ok')?.value) return null
+  }
 
   const adminClient = createAdminClient()
   const { data: profile } = await adminClient

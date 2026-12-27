@@ -56,6 +56,7 @@ export async function proxy(request: NextRequest) {
     pathname === '/register' ||
     pathname === '/forgot-password' ||
     pathname === '/reset-password' ||
+    pathname === '/verify-2fa' ||
     pathname === '/sitemap.xml' ||
     pathname === '/robots.txt' ||
     pathname.startsWith('/auth/') ||
@@ -86,6 +87,26 @@ export async function proxy(request: NextRequest) {
 
   if (!user && !isServerAction) {
     return NextResponse.redirect(new URL('/login', request.url))
+  }
+
+  // Segundo fator obrigatório (auditoria de segurança, item 10): sessão de
+  // senha válida não basta pra navegar o painel/dashboard sem o código por
+  // e-mail confirmado (cookie httpOnly setado só depois de verifyMfaCode()
+  // ou de um dispositivo já confiável — src/lib/mfa.ts). Só verifica
+  // PRESENÇA do cookie aqui (sem DB) — a emissão/consumo de verdade mora em
+  // login()/verifyMfaCode(). Server Action nunca é redirecionada (mesmo
+  // motivo do bloco acima) — fica a cargo do guard de cada action.
+  // Checagem inline (não importa src/lib/mfa.ts) pra não arriscar puxar
+  // `crypto`/adminClient pro runtime deste middleware — mesma dupla trava
+  // de lá (ver mfa.ts: NODE_ENV não distingue dev local de produção aqui,
+  // já que `next start` seta production nos dois; o sinal real é
+  // NEXT_PUBLIC_SITE_URL apontar pra localhost, só em .env.local).
+  const mfaBypassed = process.env.MFA_TEST_BYPASS === '1' && (process.env.NEXT_PUBLIC_SITE_URL ?? '').includes('localhost')
+  if (user && !isServerAction && !mfaBypassed && (pathname.startsWith('/admin') || pathname.startsWith('/dashboard'))) {
+    const mfaOk = request.cookies.get('mfa_ok')?.value
+    if (!mfaOk) {
+      return NextResponse.redirect(new URL('/verify-2fa', request.url))
+    }
   }
 
   if (user && pathname.startsWith('/admin')) {

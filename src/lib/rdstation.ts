@@ -22,6 +22,7 @@ const RD_EVENTS = {
   chamado_andamento: 'universidade-lv-chamado-andamento',
   chamado_resolvido: 'universidade-lv-chamado-resolvido',
   redefinicao_senha: 'universidade-lv-redefinicao-senha',
+  codigo_login: 'universidade-lv-codigo-login',
   consentimento_inicial: 'universidade-lv-consentimento-inicial',
   treinamento_acesso_solicitado: 'universidade-lv-treinamento-acesso-solicitado',
   famtour_acesso_solicitado: 'universidade-lv-famtour-acesso-solicitado',
@@ -335,6 +336,16 @@ export async function rdPasswordReset(email: string, name: string, link: string)
     cf_titulo: 'Redefinição de senha',
     cf_corpo: 'Recebemos um pedido para redefinir a senha da sua conta na Universidade LV. Se foi você, clique no link abaixo para criar uma nova senha.',
     cf_link: link,
+  })
+}
+
+// Código do segundo fator (2FA) de login — src/lib/mfa.ts. Sem cf_link (não
+// é um link, é um código pra digitar na própria tela de verificação).
+export async function rdLoginMfaCode(email: string, name: string, code: string) {
+  await sendConversion(RD_EVENTS.codigo_login, email, {
+    name,
+    cf_titulo: 'Código de verificação',
+    cf_corpo: `Seu código de verificação é: ${code}. Ele é válido por 10 minutos. Se você não tentou entrar na Universidade LV, ignore este e-mail.`,
   })
 }
 
