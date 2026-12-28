@@ -345,7 +345,7 @@ export async function rdLoginMfaCode(email: string, name: string, code: string) 
   await sendConversion(RD_EVENTS.codigo_login, email, {
     name,
     cf_titulo: 'Código de verificação',
-    cf_corpo: `Seu código de verificação é: ${code}. Ele é válido por 10 minutos. Se você não tentou entrar na Universidade LV, ignore este e-mail.`,
+    cf_corpo: `Seu código de verificação é: ${code}. Ele é válido por 20 minutos (esse e-mail pode demorar alguns minutos para chegar). Se você não tentou entrar na Universidade LV, ignore este e-mail.`,
   })
 }
 

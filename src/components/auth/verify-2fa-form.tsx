@@ -48,7 +48,7 @@ export function Verify2faForm({ settings, messages, email }: { settings: Setting
           </div>
           <h2 className="text-2xl font-bold text-foreground">Verificação em duas etapas</h2>
           <p className="text-muted-foreground text-sm mt-1.5">
-            Enviamos um código de 6 dígitos para <span className="font-medium text-foreground">{email}</span>. Ele vale por 10 minutos.
+            Enviamos um código de 6 dígitos para <span className="font-medium text-foreground">{email}</span>. Ele vale por 20 minutos — o e-mail pode demorar alguns minutos para chegar.
           </p>
         </div>
 

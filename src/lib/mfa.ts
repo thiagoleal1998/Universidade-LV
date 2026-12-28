@@ -8,11 +8,13 @@ import { createAdminClient } from '@/lib/supabase/admin'
 export const MFA_OK_COOKIE = 'mfa_ok'
 export const TRUSTED_DEVICE_COOKIE = 'tdv'
 
-// Quanto tempo um código de 6 dígitos vale depois de enviado.
-export const MFA_CODE_TTL_MS = 10 * 60 * 1000
+// Quanto tempo um código de 6 dígitos vale depois de enviado. 20min (não 10)
+// porque o e-mail via RD Station pode demorar alguns minutos pra chegar —
+// 10min reais de janela é apertado demais contando essa demora.
+export const MFA_CODE_TTL_MS = 20 * 60 * 1000
 // Quantas tentativas erradas um código aceita antes de ser invalidado —
 // 1.000.000 de combinações / 5 tentativas é inviável de forçar por brute force
-// dentro da janela de 10 minutos acima.
+// dentro da janela de 20 minutos acima.
 export const MFA_MAX_ATTEMPTS = 5
 // Intervalo mínimo entre reenvios — evita bombardear o e-mail do membro.
 export const MFA_RESEND_COOLDOWN_MS = 30 * 1000
