@@ -26,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const adminClient = createAdminClient()
   const now = new Date().toISOString()
   const today = now.slice(0, 10)
-  const [{ data: profileData }, settings, { count: unreadCount }, faqItems, { data: announcementsData }, { data: aereoData }, { data: comercialData }, { data: userTagsData }, { data: gruposData }] = await Promise.all([
+  const [{ data: profileData }, settings, { count: unreadCount }, faqItems, { data: announcementsData }, { data: aereoData }, { data: comercialData }, { data: userTagsData }, { data: gruposData }, { data: pointsData }] = await Promise.all([
     adminClient.from('profiles').select('full_name, avatar_url, role').eq('id', user.id).single(),
     getSettings(),
     adminClient
@@ -60,6 +60,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .from('grupos')
       .select('id, start_date, end_date')
       .eq('is_active', true),
+    adminClient.from('points_campaigns').select('visible_to_agents').eq('is_active', true).maybeSingle(),
   ])
 
   const profile = profileData as { full_name: string; avatar_url: string; role: string } | null
@@ -94,6 +95,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         aereoActive={!!aereoUrl}
         comercialActive={!!comercialUrl}
         gruposActive={gruposActive}
+        // Campanha oculta: o item só aparece para o admin (prévia).
+        pontosActive={!!pointsData && (pointsData.visible_to_agents || profile?.role === 'admin')}
         showFeedbackButton={isTester}
         isCollaboratorOrAdmin={isCollaboratorOrAdmin}
       />

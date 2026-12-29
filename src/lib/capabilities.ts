@@ -3,7 +3,7 @@
 // Admin → Membros → Áreas de Colaborador (tabela collaborator_areas).
 // Client-safe: sem imports de servidor.
 
-export const CAPABILITIES = ['courses', 'trainings', 'marketing', 'comercial', 'aereo', 'famtours', 'eventos', 'grupos'] as const
+export const CAPABILITIES = ['courses', 'trainings', 'marketing', 'comercial', 'aereo', 'famtours', 'eventos', 'grupos', 'pontos_lancar', 'pontos_gerir'] as const
 export type Capability = (typeof CAPABILITIES)[number]
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
@@ -15,6 +15,8 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
   famtours: 'Famtours',
   eventos: 'Eventos',
   grupos: 'Grupos',
+  pontos_lancar: 'Pontos: lançar',
+  pontos_gerir: 'Pontos: gerir',
 }
 
 export const MARKETING_CAPABILITIES: Capability[] = ['trainings', 'marketing', 'comercial', 'aereo', 'famtours', 'eventos', 'grupos']

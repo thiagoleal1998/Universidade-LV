@@ -144,6 +144,7 @@ const ALL_MEMBER_NAV_ITEMS = [
   { key: 'aereo',         defaultLabel: 'Bloqueios Aéreos',      conditional: true  },
   { key: 'comercial',     defaultLabel: 'Condições Comerciais',  conditional: true  },
   { key: 'grupos',        defaultLabel: 'Grupos',                conditional: true  },
+  { key: 'pontos',        defaultLabel: 'Meus Pontos',           conditional: true  },
   { key: 'podviajar',     defaultLabel: 'PodViajar',             conditional: true  },
   { key: 'comunidade',    defaultLabel: 'Comunidade',            conditional: false },
   { key: 'documentos',    defaultLabel: 'Documentos',            conditional: false },
@@ -153,7 +154,7 @@ const ALL_MEMBER_NAV_ITEMS = [
 const DEFAULT_MEMBER_NAV_LABELS_FULL: Record<string, string> = {
   home: 'Início', cursos: 'Meus cursos', treinamentos: 'Treinamentos Agentes',
   marketing: 'Marketing', famtours: 'Famtours', eventos: 'Eventos',
-  aereo: 'Bloqueios Aéreos', comercial: 'Condições Comerciais', grupos: 'Grupos',
+  aereo: 'Bloqueios Aéreos', comercial: 'Condições Comerciais', grupos: 'Grupos', pontos: 'Meus Pontos',
   podviajar: 'PodViajar', comunidade: 'Comunidade', documentos: 'Documentos', configuracoes: 'Configurações',
 }
 

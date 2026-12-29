@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   BookOpen, Users, LayoutDashboard, LogOut, Settings, GraduationCap,
   Megaphone, BarChart2, FileText, Presentation, MessageSquare,
-  SearchCheck, HelpCircle, Menu, X, PanelLeftClose, PanelLeftOpen, Bug, Eye,
+  SearchCheck, HelpCircle, Menu, X, PanelLeftClose, PanelLeftOpen, Bug, Eye, Trophy,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { APP_VERSION } from '@/lib/version'
@@ -25,6 +25,7 @@ const NAV_ITEMS = [
   { href: '/admin/comunidade',     label: 'Comunidade',    icon: MessageSquare,   exact: false },
   { href: '/admin/feedback',       label: 'Feedback',      icon: Bug,             exact: false },
   { href: '/admin/marketing',      label: 'Marketing',     icon: Presentation,    exact: false },
+  { href: '/admin/pontos',         label: 'Pontos',        icon: Trophy,          exact: false },
   { href: '/admin/relatorios',     label: 'Relatórios',    icon: BarChart2,       exact: false },
   { href: '/admin/seo',            label: 'SEO',           icon: SearchCheck,     exact: false },
   { href: '/admin/faq',            label: 'FAQ',           icon: HelpCircle,      exact: false },

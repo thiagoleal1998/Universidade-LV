@@ -3,7 +3,7 @@
 import { useState, useTransition, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { Bell, BellPlus, BellOff, ClipboardCheck, Star, Megaphone, Video, BookOpen, Bug, UserPlus, MessageSquare, Lock, CheckCircle2, XCircle } from 'lucide-react'
+import { Bell, BellPlus, BellOff, ClipboardCheck, Star, Megaphone, Video, BookOpen, Bug, UserPlus, MessageSquare, Lock, CheckCircle2, XCircle, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { getNotifications, markAllNotificationsRead } from '@/app/actions/notifications'
 import type { Notification } from '@/app/actions/notifications'
@@ -17,6 +17,8 @@ function NotifIcon({ type }: { type: string }) {
     return <div className={cn(base, 'bg-amber-500/15')}><ClipboardCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /></div>
   if (type === 'task_graded')
     return <div className={cn(base, 'bg-green-500/15')}><Star className="w-3.5 h-3.5 text-green-600 dark:text-green-400" /></div>
+  if (type === 'points' || type === 'points_goal')
+    return <div className={cn(base, 'bg-amber-500/15')}><Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /></div>
   if (type === 'announcement')
     return <div className={cn(base, 'bg-blue-500/15')}><Megaphone className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /></div>
   if (type === 'new_feedback')

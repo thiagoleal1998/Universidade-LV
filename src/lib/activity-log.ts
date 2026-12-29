@@ -48,6 +48,7 @@ export const ACTIVITY_ENTITY_LABELS = {
   certificado: 'Certificado',
   configuracao_certificado: 'Configuração de certificado',
   template_email: 'Template de e-mail',
+  pontos: 'Pontos',
 } as const
 export type ActivityEntityType = keyof typeof ACTIVITY_ENTITY_LABELS
 

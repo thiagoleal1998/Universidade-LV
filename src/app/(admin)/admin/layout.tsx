@@ -55,12 +55,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // dos próprios cursos; Comunidade = moderação por posse; Relatórios =
   // Atividades filtrada por posse. Dashboard/Feedback/Configurações mostram
   // versão de membro ou dados reais sem restrição adicional.
+  // Pontos tem valores de venda: só aparece para quem tem permissão.
+  const effectiveCaps: string[] = previewActive
+    ? (collaboratorAreas.find((a) => a.id === previewAreaId)?.capabilities ?? [])
+    : ctx.capabilities
+  const hasPoints = effectiveCaps.includes('pontos_lancar') || effectiveCaps.includes('pontos_gerir')
+
   const allowedHrefs = effectiveRole === 'admin'
     ? null
     : [
         '/admin', '/admin/cursos', '/admin/documentos',
         '/admin/comunidade', '/admin/feedback', '/admin/marketing',
         '/admin/relatorios', '/admin/configuracoes',
+        ...(hasPoints ? ['/admin/pontos'] : []),
       ]
 
   return (
