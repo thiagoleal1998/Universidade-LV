@@ -49,6 +49,13 @@ export async function proxy(request: NextRequest) {
   // exibe como toast — a segurança não depende deste middleware.
   const isServerAction = request.method === 'POST' && request.headers.has('next-action')
 
+  // Checagem inline (não importa src/lib/mfa.ts) pra não arriscar puxar
+  // `crypto`/adminClient pro runtime deste middleware — mesma dupla trava
+  // de lá (ver mfa.ts: NODE_ENV não distingue dev local de produção aqui,
+  // já que `next start` seta production nos dois; o sinal real é
+  // NEXT_PUBLIC_SITE_URL apontar pra localhost, só em .env.local).
+  const mfaBypassed = process.env.MFA_TEST_BYPASS === '1' && (process.env.NEXT_PUBLIC_SITE_URL ?? '').includes('localhost')
+
   // Rotas públicas: acessíveis sem autenticação
   const isPublic =
     pathname === '/' ||
@@ -70,9 +77,20 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith('/r/')
 
   if (isPublic) {
-    // Se já autenticado e tentar acessar login, redireciona para o painel.
-    // A raiz "/" continua mostrando a landing page mesmo autenticado.
-    if (user && pathname === '/login') {
+    // Se já autenticado E já com 2FA confirmado, tentar acessar /login
+    // redireciona direto pro painel. A raiz "/" continua mostrando a landing
+    // page mesmo autenticado.
+    //
+    // Bug real corrigido: este redirect não checava `mfa_ok` — uma sessão com
+    // senha válida mas 2FA pendente (cookie expirado após as 12h, ou nunca
+    // verificado neste navegador) pulava direto pro /dashboard/admin, que por
+    // sua vez jogava pro /verify-2fa SEM nunca passar pela tela de login de
+    // verdade — e só `login()` (a submissão do formulário) gera e manda o
+    // código por e-mail de forma determinística. O usuário relatou isso como
+    // "caí direto na tela de código, sem nunca digitar e-mail/senha". Agora,
+    // sem `mfa_ok` (e sem o bypass de teste), `/login` renderiza normalmente
+    // — submeter o formulário de novo é o único caminho que garante o e-mail.
+    if (user && pathname === '/login' && (request.cookies.get('mfa_ok')?.value || mfaBypassed)) {
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -96,12 +114,6 @@ export async function proxy(request: NextRequest) {
   // PRESENÇA do cookie aqui (sem DB) — a emissão/consumo de verdade mora em
   // login()/verifyMfaCode(). Server Action nunca é redirecionada (mesmo
   // motivo do bloco acima) — fica a cargo do guard de cada action.
-  // Checagem inline (não importa src/lib/mfa.ts) pra não arriscar puxar
-  // `crypto`/adminClient pro runtime deste middleware — mesma dupla trava
-  // de lá (ver mfa.ts: NODE_ENV não distingue dev local de produção aqui,
-  // já que `next start` seta production nos dois; o sinal real é
-  // NEXT_PUBLIC_SITE_URL apontar pra localhost, só em .env.local).
-  const mfaBypassed = process.env.MFA_TEST_BYPASS === '1' && (process.env.NEXT_PUBLIC_SITE_URL ?? '').includes('localhost')
   if (user && !isServerAction && !mfaBypassed && (pathname.startsWith('/admin') || pathname.startsWith('/dashboard'))) {
     const mfaOk = request.cookies.get('mfa_ok')?.value
     if (!mfaOk) {
